@@ -1,8 +1,8 @@
 [
   { "nombre": "G_debiendo", "gancho": 17.5, "gancho_segundos": 3.1,
-    "texto": "Si Jesús fue solo un mártir… tú sigues debiendo.", "texto_segundos": 3.1,
-    "texto_tamano": 112, "texto_y": "h*0.12" },
+    "texto": "Si Jesús fue solo\nun mártir…\ntú sigues debiendo.", "texto_segundos": 3.1,
+    "texto_tamano": 100, "texto_y": "h*0.12" },
   { "nombre": "H_martir_no_salva", "gancho": 17.5, "gancho_segundos": 3.1,
-    "texto": "Un mártir no te puede salvar.", "texto_segundos": 3.1,
-    "texto_tamano": 130, "texto_y": "h*0.12" }
+    "texto": "Un mártir no\nte puede salvar.", "texto_segundos": 3.1,
+    "texto_tamano": 125, "texto_y": "h*0.12" }
 ]

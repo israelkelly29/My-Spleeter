@@ -140,8 +140,11 @@ def construir_filtro(var: dict, duracion_src: float, tiene_audio: bool,
         archivo = tmp / f"{var['nombre']}_texto.txt"
         tam = int(var.get("texto_tamano", 78))
         # caracteres por línea aprox. para que quepa en ~85 % del ancho
-        ancho_linea = max(8, int(ANCHO * 0.85 / (tam * 0.56)))
-        archivo.write_text("\n".join(textwrap.wrap(texto, width=ancho_linea)), encoding="utf-8")
+        ancho_linea = max(8, int(ANCHO * 0.85 / (tam * 0.5)))
+        # Si el texto trae "\n", se respetan esos cortes de línea
+        lineas = [l for parte in texto.split("\n")
+                  for l in (textwrap.wrap(parte, width=ancho_linea) or [""])]
+        archivo.write_text("\n".join(lineas), encoding="utf-8")
         seg = float(var.get("texto_segundos", 3))
         y = var.get("texto_y", "h*0.18")
         cadena_v.append(

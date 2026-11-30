@@ -25,5 +25,6 @@ Crea la carpeta `Sustituto RI_variantes/` con un `.mp4` por variante y `resultad
 | `velocidad` | Acelera o frena | `1.08` |
 | `zoom` | Encuadre más cerrado | `1.10` |
 | `duracion` | Recorta a máximo N segundos | `30` |
+| `subtitulos` | `false` = esta variante sin el .srt de `--srt` | `false` |
 
 Consejo: cambia **una sola cosa por variante** respecto al control, así sabes qué causó la diferencia.

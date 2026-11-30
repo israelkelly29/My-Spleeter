@@ -1,0 +1,8 @@
+[
+  { "nombre": "A_control_subtitulos" },
+  { "nombre": "B_gancho_martir_sustituto", "gancho": 17.5, "gancho_segundos": 3.1 },
+  { "nombre": "C_texto_pregunta", "texto": "¿Mártir o sustituto?", "texto_segundos": 3 },
+  { "nombre": "D_texto_tu_lugar", "texto": "Él tomó tu lugar", "texto_segundos": 3 },
+  { "nombre": "E_rapido", "velocidad": 1.08 },
+  { "nombre": "F_sin_subtitulos", "subtitulos": false }
+]

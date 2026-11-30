@@ -19,7 +19,11 @@ Sin --plan genera un juego por defecto de 4 variantes.
 Al final escribe resultados.csv para que anotes las estadísticas de cada una.
 """
 
+from __future__ import annotations
+
 import argparse
+import os
+import platform
 import csv
 import json
 import shutil
@@ -30,7 +34,14 @@ import textwrap
 from pathlib import Path
 
 ANCHO, ALTO = 1080, 1920
-FUENTE_DEFECTO = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FUENTE_DEFECTO = ("/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+                  if platform.system() == "Darwin"
+                  else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+
+# En Mac, el ffmpeg normal de Homebrew no trae drawtext/subtitles; ffmpeg-full sí.
+_FULL = "/opt/homebrew/opt/ffmpeg-full/bin"
+FFMPEG = os.environ.get("FFMPEG_BIN") or (f"{_FULL}/ffmpeg" if os.path.exists(f"{_FULL}/ffmpeg") else "ffmpeg")
+FFPROBE = os.environ.get("FFPROBE_BIN") or (f"{_FULL}/ffprobe" if os.path.exists(f"{_FULL}/ffprobe") else "ffprobe")
 
 PLAN_DEFECTO = [
     {"nombre": "A_original"},
@@ -43,7 +54,7 @@ PLAN_DEFECTO = [
 def sondear(video: Path) -> tuple[float, bool]:
     """Devuelve (duración en segundos, ¿tiene audio?)."""
     salida = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type",
+        [FFPROBE, "-v", "error", "-show_entries", "format=duration:stream=codec_type",
          "-of", "json", str(video)],
         capture_output=True, text=True, check=True,
     )
@@ -77,7 +88,7 @@ def construir_filtro(var: dict, duracion_src: float, tiene_audio: bool,
 
     # 1) Subtítulos sobre el video original (antes de cortar, así los tiempos cuadran)
     base_v = "[0:v]"
-    if srt:
+    if srt and var.get("subtitulos", True):
         f.append(f"{base_v}subtitles='{escapar_ruta_filtro(srt)}':"
                  f"force_style='Fontsize=14,Outline=2,MarginV=60'[vs]")
         base_v = "[vs]"
@@ -153,7 +164,7 @@ def generar(video: Path, plan: list[dict], salida: Path, srt: Path | None,
             destino = salida / f"{video.stem}__{var['nombre']}.mp4"
             filtro = construir_filtro(var, duracion_src, tiene_audio, srt, fuente, tmp)
 
-            cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            cmd = [FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
                    "-i", str(video), "-filter_complex", filtro, "-map", "[vout]"]
             if tiene_audio:
                 cmd += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
@@ -188,6 +199,8 @@ def describir(var: dict) -> str:
         partes.append(f"gancho desde {var['gancho']}s ({var.get('gancho_segundos', 3)}s)")
     if var.get("texto"):
         partes.append(f"texto: \"{var['texto']}\"")
+    if var.get("subtitulos") is False:
+        partes.append("sin subtítulos")
     if float(var.get("velocidad", 1.0)) != 1.0:
         partes.append(f"velocidad {var['velocidad']}x")
     if float(var.get("zoom", 1.0)) != 1.0:
@@ -207,7 +220,7 @@ def main():
     p.add_argument("--calidad", type=int, default=20, help="CRF de x264 (menor = mejor, 18–23)")
     args = p.parse_args()
 
-    if not shutil.which("ffmpeg"):
+    if not shutil.which(FFMPEG):
         sys.exit("Necesitas ffmpeg instalado.")
     if not args.video.exists():
         sys.exit(f"No encuentro el video: {args.video}")

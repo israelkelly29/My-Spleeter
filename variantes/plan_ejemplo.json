@@ -1,0 +1,8 @@
+[
+  { "nombre": "A_control" },
+  { "nombre": "B_gancho_momento_fuerte", "gancho": 12, "gancho_segundos": 3 },
+  { "nombre": "C_texto_pregunta", "texto": "¿Y si alguien tomó tu lugar?", "texto_segundos": 3 },
+  { "nombre": "D_texto_afirmacion", "texto": "Jesús fue tu sustituto", "texto_segundos": 3 },
+  { "nombre": "E_rapido_zoom", "velocidad": 1.08, "zoom": 1.10 },
+  { "nombre": "F_corto_30s", "duracion": 30, "texto": "Escucha esto hasta el final", "texto_segundos": 2.5 }
+]

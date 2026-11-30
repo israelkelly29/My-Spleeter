@@ -88,9 +88,13 @@ def construir_filtro(var: dict, duracion_src: float, tiene_audio: bool,
 
     # 1) Subtítulos sobre el video original (antes de cortar, así los tiempos cuadran)
     base_v = "[0:v]"
-    if srt and var.get("subtitulos", True):
-        f.append(f"{base_v}subtitles='{escapar_ruta_filtro(srt)}':"
-                 f"force_style='Fontsize=14,Outline=2,MarginV=60'[vs]")
+    usar_srt = bool(srt and var.get("subtitulos", True))
+    filtro_srt = (f"subtitles='{escapar_ruta_filtro(srt)}':"
+                  f"force_style='Fontsize=14,Outline=2,MarginV=60'") if usar_srt else ""
+    # Por defecto el gancho va SIN subtítulos (para no competir con el texto del gancho)
+    srt_en_gancho = usar_srt and var.get("subtitulos_en_gancho", False)
+    if usar_srt and (var.get("gancho") is None or srt_en_gancho):
+        f.append(f"{base_v}{filtro_srt}[vs]")
         base_v = "[vs]"
 
     # 2) Gancho: copia un fragmento al inicio y luego el video completo
@@ -101,7 +105,10 @@ def construir_filtro(var: dict, duracion_src: float, tiene_audio: bool,
         g_fin = min(g_ini + g_dur, duracion_src)
         f.append(f"{base_v}split[v1][v2]")
         f.append(f"[v1]trim={g_ini}:{g_fin},setpts=PTS-STARTPTS[gv]")
-        f.append("[v2]setpts=PTS-STARTPTS[mv]")
+        if usar_srt and not srt_en_gancho:
+            f.append(f"[v2]{filtro_srt},setpts=PTS-STARTPTS[mv]")
+        else:
+            f.append("[v2]setpts=PTS-STARTPTS[mv]")
         if tiene_audio:
             f.append("[0:a]asplit[a1][a2]")
             f.append(f"[a1]atrim={g_ini}:{g_fin},asetpts=PTS-STARTPTS[ga]")
@@ -131,14 +138,18 @@ def construir_filtro(var: dict, duracion_src: float, tiene_audio: bool,
     texto = var.get("texto")
     if texto:
         archivo = tmp / f"{var['nombre']}_texto.txt"
-        archivo.write_text("\n".join(textwrap.wrap(texto, width=18)), encoding="utf-8")
+        tam = int(var.get("texto_tamano", 78))
+        # caracteres por línea aprox. para que quepa en ~85 % del ancho
+        ancho_linea = max(8, int(ANCHO * 0.85 / (tam * 0.56)))
+        archivo.write_text("\n".join(textwrap.wrap(texto, width=ancho_linea)), encoding="utf-8")
         seg = float(var.get("texto_segundos", 3))
+        y = var.get("texto_y", "h*0.18")
         cadena_v.append(
             f"drawtext=fontfile='{escapar_ruta_filtro(Path(fuente))}':"
             f"textfile='{escapar_ruta_filtro(archivo)}':"
-            "fontsize=78:fontcolor=white:line_spacing=12:"
-            "box=1:boxcolor=black@0.55:boxborderw=28:"
-            "x=(w-text_w)/2:y=h*0.18:"
+            f"fontsize={tam}:fontcolor=white:line_spacing={tam // 6}:"
+            f"box=1:boxcolor=black@0.6:boxborderw={tam // 3}:"
+            f"x=(w-text_w)/2:y={y}:"
             f"enable='lte(t,{seg})'"
         )
 
